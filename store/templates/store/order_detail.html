@@ -1,0 +1,154 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Order #{{ order.id }} | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="container order-detail-page">
+
+    <div class="order-detail-heading">
+        <span class="eyebrow">ORDER DETAILS</span>
+        <h1>Order #{{ order.id }}</h1>
+        <p>Placed on {{ order.created_at|date:"F j, Y" }}</p>
+    </div>
+
+    <div class="order-detail-layout">
+
+        <div class="order-detail-main">
+
+            <!-- ORDER TRACKING -->
+
+            <div class="order-detail-card">
+
+                <h2>Order Tracking</h2>
+
+                {% if order.status == 'cancelled' %}
+
+                    <div class="tracking-cancelled">
+                        This order has been cancelled.
+                    </div>
+
+                {% else %}
+
+                    <div class="tracking-timeline">
+
+                        {% for step in tracking_steps %}
+
+                            <div class="tracking-step
+                                {% if step.completed %}completed{% endif %}
+                                {% if step.current %}current{% endif %}">
+
+                                <span class="tracking-dot"></span>
+
+                                <div>
+                                    <strong>{{ step.label }}</strong>
+
+                                    {% if step.current %}
+                                        <small>Current status</small>
+                                    {% endif %}
+                                </div>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- ITEMS ORDERED -->
+
+            <div class="order-detail-card">
+
+                <div class="order-detail-card-heading">
+
+                    <h2>Items ordered</h2>
+
+                    <span class="order-status status-{{ order.status }}">
+                        {{ order.get_status_display }}
+                    </span>
+
+                </div>
+
+                {% for item in order.items.all %}
+
+                    <div class="order-detail-item">
+
+                        <div>
+                            <h3>{{ item.product_name }}</h3>
+                            <p>Quantity: {{ item.quantity }}</p>
+                        </div>
+
+                        <strong>₹{{ item.subtotal }}</strong>
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="order-detail-total">
+                    <span>Order total</span>
+                    <strong>₹{{ order.total_amount }}</strong>
+                </div>
+
+            </div>
+
+            <!-- DELIVERY INFORMATION -->
+
+            <div class="order-detail-card">
+
+                <h2>Delivery information</h2>
+
+                <div class="delivery-details">
+
+                    <p><strong>{{ order.full_name }}</strong></p>
+                    <p>{{ order.address }}</p>
+                    <p>{{ order.city }}, {{ order.state }} — {{ order.postal_code }}</p>
+                    <p>{{ order.phone }}</p>
+                    <p>{{ order.email }}</p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ORDER SUMMARY -->
+
+        <aside class="order-detail-card order-detail-summary">
+
+            <span class="eyebrow">ORDER SUMMARY</span>
+
+            <div>
+                <span>Order number</span>
+                <strong>#{{ order.id }}</strong>
+            </div>
+
+            <div>
+                <span>Order date</span>
+                <strong>{{ order.created_at|date:"d M Y" }}</strong>
+            </div>
+
+            <div>
+                <span>Order status</span>
+                <strong>{{ order.get_status_display }}</strong>
+            </div>
+
+            <div>
+                <span>Total amount</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+
+            <a href="{% url 'store:profile' %}" class="order-back-link">
+                ← Back to My Account
+            </a>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

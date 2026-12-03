@@ -1,0 +1,150 @@
+{% extends 'store/base.html' %}
+
+{% block title %}My Account | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="container profile-page">
+
+    <div class="profile-heading">
+        <span class="eyebrow">YOUR ACCOUNT</span>
+        <h1>Welcome, {{ request.user.username }}.</h1>
+        <p>Manage your Aivora account and shopping activity.</p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-avatar">
+            {{ request.user.username|first|upper }}
+        </div>
+
+        <div class="profile-details">
+            <span class="eyebrow">ACCOUNT INFORMATION</span>
+
+            <h2>{{ request.user.username }}</h2>
+
+            <p>Member since {{ request.user.date_joined|date:"F Y" }}</p>
+
+            <span class="account-status">
+                Active Account
+            </span>
+        </div>
+
+    </div>
+
+    <div class="profile-actions">
+
+        <a href="{% url 'store:home' %}#products" class="profile-action">
+            <span>
+                <strong>Continue Shopping</strong>
+                <small>Explore our product collection</small>
+            </span>
+            <span>→</span>
+        </a>
+
+    </div>
+
+    <div class="orders-section">
+
+        <div class="orders-heading">
+            <span class="eyebrow">YOUR PURCHASES</span>
+            <h2>Order History</h2>
+            <p>Keep track of your purchases and their status.</p>
+        </div>
+
+        {% if orders %}
+
+            <div class="orders-list">
+
+                {% for order in orders %}
+
+                    <article class="order-card">
+
+                        <div class="order-card-header">
+
+                            <div>
+                                <span>ORDER NUMBER</span>
+                                <h3>#{{ order.id }}</h3>
+                            </div>
+
+                            <span class="order-status status-{{ order.status }}">
+                                {{ order.get_status_display }}
+                            </span>
+
+                        </div>
+
+                        <div class="order-card-info">
+
+                            <div>
+                                <span>Order Date</span>
+                                <strong>{{ order.created_at|date:"d M Y" }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Total Amount</span>
+                                <strong>₹{{ order.total_amount }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="order-products">
+
+                            <span>ITEMS ORDERED</span>
+
+                            {% for item in order.items.all %}
+
+                                <div class="order-product-row">
+
+                                    <span>{{ item.product_name }}</span>
+
+                                    <span>
+                                        {{ item.quantity }} × ₹{{ item.price }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+                    <a href="{% url 'store:order_detail' order.id %}"
+                        class="view-order-link">
+                        View Order Details →
+                    </a>
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="no-orders">
+
+                <h3>No orders yet.</h3>
+
+                <p>
+                    Your purchases will appear here once you place your first order.
+                </p>
+
+                <a href="{% url 'store:home' %}#products">
+                    Explore Collection →
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <form method="POST" action="{% url 'store:logout' %}">
+        {% csrf_token %}
+
+        <button type="submit" class="logout-button">
+            Sign Out →
+        </button>
+
+    </form>
+
+</section>
+
+{% endblock %}

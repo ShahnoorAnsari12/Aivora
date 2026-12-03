@@ -1,0 +1,64 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Create Account | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <span class="eyebrow">JOIN AIVORA</span>
+
+        <h1>Create your account</h1>
+
+        <p class="auth-description">
+            Create an account to enjoy a smarter shopping experience.
+        </p>
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+
+                <div class="form-field">
+
+                    <label>{{ field.label }}</label>
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+                        <div class="field-help">
+                            {{ field.help_text|safe }}
+                        </div>
+                    {% endif %}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+            {% for error in form.non_field_errors %}
+                <p class="field-error">{{ error }}</p>
+            {% endfor %}
+
+            <button type="submit" class="auth-button">
+                Create Account →
+            </button>
+
+        </form>
+
+        <p class="auth-footer">
+            Already have an account?
+            <a href="{% url 'store:login' %}">Sign in</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

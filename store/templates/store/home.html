@@ -1,0 +1,647 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Aivora | Thoughtfully Chosen{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+
+<section class="av-hero">
+    <div class="av-hero-inner">
+
+        <div class="av-hero-copy">
+            <span class="av-overline">
+                A MORE CONSIDERED WAY TO SHOP
+            </span>
+
+            <h1>
+                Good finds.<br>
+                <span>Better decisions.</span>
+            </h1>
+
+            <p>
+                Discover thoughtfully selected products,
+                explore what suits your needs and enjoy
+                a smarter shopping experience.
+            </p>
+
+            <div class="av-hero-actions">
+                <a href="#products" class="av-button-primary">
+                    Explore collection <span>↗</span>
+                </a>
+
+                <a href="#categories" class="av-text-link">
+                    Browse categories
+                </a>
+            </div>
+
+            <div class="av-hero-note">
+                <span class="av-note-line"></span>
+                <span>DISCOVER WITH INTENTION</span>
+            </div>
+        </div>
+
+        <div class="av-hero-visual">
+            <div class="av-visual-top">
+                <span>THE AIVORA EDIT</span>
+                <span>01 — COLLECTION</span>
+            </div>
+
+            <div class="av-visual-art">
+                <div class="av-art-circle"></div>
+
+                <div class="av-art-copy">
+                    <span>FIND YOUR NEXT</span>
+                    <strong>FAVOURITE.</strong>
+                </div>
+
+                <div class="av-art-index">
+                    A / 001
+                </div>
+            </div>
+
+            <div class="av-visual-bottom">
+                <span>THOUGHTFULLY DISCOVERED.</span>
+                <span>SCROLL TO EXPLORE ↓</span>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- CATEGORY SECTION -->
+
+<section class="av-category-section" id="categories">
+
+    <div class="av-section-heading">
+        <div>
+            <span class="av-overline">EXPLORE BY INTEREST</span>
+            <h2>Find your category.</h2>
+        </div>
+
+        <span class="av-section-index">01 / CATEGORIES</span>
+    </div>
+
+    <div class="av-category-grid">
+
+        {% for category in categories %}
+
+            <a href="?category={{ category.id }}#products"
+               class="av-category-card">
+
+                <span class="av-category-number">
+                    {% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}
+                </span>
+
+                <span class="av-category-name">
+                    {{ category.name }}
+                </span>
+
+                <span class="av-category-arrow">↗</span>
+            </a>
+
+        {% empty %}
+
+            <p class="av-empty-message">
+                Categories will appear here once added.
+            </p>
+
+        {% endfor %}
+
+    </div>
+</section>
+
+
+<!-- PRODUCT SECTION -->
+
+<section class="av-products-section" id="products">
+
+    <div class="av-products-inner">
+
+        <div class="av-section-heading av-products-heading">
+
+            <div>
+                <span class="av-overline">THE COLLECTION</span>
+                <h2>Explore our selection.</h2>
+                <p>
+                    Products worth discovering, all in one place.
+                </p>
+            </div>
+
+            <div class="av-products-total">
+                <strong>{{ products|length }}</strong>
+                <span>PRODUCTS FOUND</span>
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH -->
+
+        <form method="GET"
+              action="{% url 'store:home' %}#products"
+              class="av-discovery">
+
+            <div class="av-search-row">
+
+                <div class="av-search-field">
+
+                    <span class="av-search-icon">⌕</span>
+
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ search_query }}"
+                        placeholder="Search products..."
+                        aria-label="Search products"
+                    >
+
+                    {% if selected_category %}
+                        <input
+                            type="hidden"
+                            name="category"
+                            value="{{ selected_category }}"
+                        >
+                    {% endif %}
+
+                    {% if sort_by %}
+                        <input
+                            type="hidden"
+                            name="sort"
+                            value="{{ sort_by }}"
+                        >
+                    {% endif %}
+
+                </div>
+
+                <button type="submit" class="av-search-button">
+                    Search ↗
+                </button>
+
+            </div>
+
+        </form>
+
+
+        <!-- CATEGORY AND SORT CONTROLS -->
+
+        <div class="av-discovery-bottom">
+
+            <div class="av-category-chips">
+
+                <a
+                    href="?{% if search_query %}q={{ search_query|urlencode }}&{% endif %}{% if sort_by %}sort={{ sort_by }}{% endif %}#products"
+                    class="av-chip {% if not selected_category %}active{% endif %}"
+                >
+                    All products
+                </a>
+
+                {% for category in categories %}
+
+                    <a
+                        href="?category={{ category.id }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}{% if sort_by %}&sort={{ sort_by }}{% endif %}#products"
+                        class="av-chip {% if selected_category == category.id|stringformat:'s' %}active{% endif %}"
+                    >
+                        {{ category.name }}
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="av-sort-control">
+
+                <label for="av-sort-filter">Sort:</label>
+
+                <select
+                    id="av-sort-filter"
+                    name="sort"
+                    onchange="document.getElementById('av-sort-form').requestSubmit()"
+                    form="av-sort-form"
+                >
+
+                    <option value="" {% if not sort_by %}selected{% endif %}>
+                        Latest
+                    </option>
+
+                    <option
+                        value="price_low"
+                        {% if sort_by == 'price_low' %}selected{% endif %}
+                    >
+                        Price: Low to High
+                    </option>
+
+                    <option
+                        value="price_high"
+                        {% if sort_by == 'price_high' %}selected{% endif %}
+                    >
+                        Price: High to Low
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+
+        <!-- SORT FORM -->
+
+        <form
+            method="GET"
+            action="{% url 'store:home' %}#products"
+            id="av-sort-form"
+        >
+
+            {% if search_query %}
+                <input
+                    type="hidden"
+                    name="q"
+                    value="{{ search_query }}"
+                >
+            {% endif %}
+
+            {% if selected_category %}
+                <input
+                    type="hidden"
+                    name="category"
+                    value="{{ selected_category }}"
+                >
+            {% endif %}
+
+        </form>
+
+
+        <!-- SEARCH RESULTS MESSAGE -->
+
+        {% if search_query %}
+
+            <div class="av-results-message">
+                Results for
+                <strong>"{{ search_query }}"</strong>
+            </div>
+
+        {% endif %}
+
+
+        <!-- PRODUCT GRID -->
+
+        <div class="av-product-grid">
+
+            {% for product in products %}
+
+                <article class="av-product-card">
+
+                    <!-- PRODUCT IMAGE AND WISHLIST -->
+
+                    <div class="av-product-image-wrap">
+
+                        <a
+                            href="{% url 'store:product_detail' product.pk %}"
+                            class="av-product-image-link"
+                        >
+
+                            <div class="av-product-image">
+
+                                {% if product.image %}
+
+                                    <img
+                                        src="{{ product.image.url }}"
+                                        alt="{{ product.name }}"
+                                        loading="lazy"
+                                    >
+
+                                {% else %}
+
+                                    <div class="av-image-placeholder">
+                                        <span>AIVORA</span>
+                                    </div>
+
+                                {% endif %}
+
+                                <span class="av-image-index">
+                                    NO.
+                                    {% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}
+                                </span>
+
+                            </div>
+
+                        </a>
+
+
+                        <!-- WISHLIST ICON -->
+
+                        
+<!-- WISHLIST ICON -->
+
+{% if user.is_authenticated %}
+
+    <form
+        method="POST"
+        action="{% url 'store:add_to_wishlist' product.pk %}"
+        class="av-card-wishlist-form"
+        data-wishlist-form
+    >
+
+        {% csrf_token %}
+
+        <input
+            type="hidden"
+            name="next"
+            value="{{ request.get_full_path }}"
+        >
+
+        <button
+            type="submit"
+            class="av-icon-button av-wishlist-icon {% if product.pk in wishlist_product_ids %}is-wishlisted{% endif %}"
+            data-wishlist-button
+            aria-label="{% if product.pk in wishlist_product_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+            title="{% if product.pk in wishlist_product_ids %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+        >
+            {% if product.pk in wishlist_product_ids %}
+                ♥
+            {% else %}
+                ♡
+            {% endif %}
+        </button>
+
+    </form>
+
+{% endif %}
+
+
+
+                    <!-- PRODUCT INFORMATION -->
+
+                    <div class="av-product-info">
+
+                        <div class="av-product-meta">
+
+                            <span>{{ product.category.name }}</span>
+
+                            {% if product.stock > 0 %}
+
+                                <span class="av-stock-status">
+                                    AVAILABLE
+                                </span>
+
+                            {% else %}
+
+                                <span class="av-stock-unavailable">
+                                    OUT OF STOCK
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <h3>
+                            <a href="{% url 'store:product_detail' product.pk %}">
+                                {{ product.name }}
+                            </a>
+                        </h3>
+
+
+                        <p class="av-product-description">
+                            {{ product.description|truncatewords:13 }}
+                        </p>
+
+
+                        <!-- PRICE AND DIRECT CART ACTION -->
+
+                        <div class="av-product-purchase">
+
+                            <span class="av-product-price">
+                                ₹{{ product.price }}
+                            </span>
+
+                            <div class="av-card-actions">
+
+                                <a
+                                    href="{% url 'store:product_detail' product.pk %}"
+                                    class="av-view-product"
+                                >
+                                    Discover <span>↗</span>
+                                </a>
+
+                                {% if product.stock > 0 %}
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'store:add_to_cart' product.pk %}"
+                                        class="av-card-cart-form"
+                                    >
+
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="av-icon-button av-cart-icon"
+                                            aria-label="Add {{ product.name }} to shopping bag"
+                                            title="Add to shopping bag"
+                                        >
+
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="1.6"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                aria-hidden="true"
+                                            >
+                                                <circle cx="9" cy="21" r="1"/>
+                                                <circle cx="19" cy="21" r="1"/>
+                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                            </svg>
+
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    <button
+                                        type="button"
+                                        class="av-icon-button av-cart-icon"
+                                        disabled
+                                        aria-label="Out of stock"
+                                        title="Out of stock"
+                                    >
+
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.6"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <circle cx="9" cy="21" r="1"/>
+                                            <circle cx="19" cy="21" r="1"/>
+                                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                                        </svg>
+
+                                    </button>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+
+            {% empty %}
+
+                <div class="av-no-products">
+
+                    <span class="av-overline">NOTHING FOUND</span>
+
+                    <h3>Let's try another search.</h3>
+
+                    <p>
+                        We couldn't find products matching your search.
+                        Try changing your keywords or filters.
+                    </p>
+
+                    <a
+                        href="{% url 'store:home' %}#products"
+                        class="av-button-primary"
+                    >
+                        View all products <span>↗</span>
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- WISHLIST NOTIFICATION -->
+
+<div
+    id="av-wishlist-toast"
+    class="av-wishlist-toast"
+    role="status"
+    aria-live="polite"
+></div>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const forms = document.querySelectorAll("[data-wishlist-form]");
+    const toast = document.getElementById("av-wishlist-toast");
+
+    let toastTimer;
+
+    function showToast(message) {
+
+        toast.textContent = message;
+        toast.classList.add("is-visible");
+
+        clearTimeout(toastTimer);
+
+        toastTimer = setTimeout(function () {
+            toast.classList.remove("is-visible");
+        }, 2200);
+    }
+
+    forms.forEach(function (form) {
+
+        form.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const button = form.querySelector("[data-wishlist-button]");
+
+            if (button.disabled) return;
+
+            button.disabled = true;
+
+            try {
+
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: new FormData(form)
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.success) {
+                    throw new Error(
+                        data.message || "Unable to update wishlist."
+                    );
+                }
+
+                if (data.action === "added") {
+
+                    button.textContent = "♥";
+                    button.classList.add("is-wishlisted");
+
+                    button.setAttribute(
+                        "aria-label",
+                        "Remove from wishlist"
+                    );
+
+                    button.setAttribute(
+                        "title",
+                        "Remove from wishlist"
+                    );
+
+                } else {
+
+                    button.textContent = "♡";
+                    button.classList.remove("is-wishlisted");
+
+                    button.setAttribute(
+                        "aria-label",
+                        "Add to wishlist"
+                    );
+
+                    button.setAttribute(
+                        "title",
+                        "Add to wishlist"
+                    );
+                }
+
+                showToast(data.message);
+
+            } catch (error) {
+
+                console.error("Wishlist error:", error);
+
+                showToast(
+                    error.message || "Something went wrong."
+                );
+
+            } finally {
+
+                button.disabled = false;
+
+            }
+
+        });
+
+    });
+
+});
+</script>
+
+{% endblock %}

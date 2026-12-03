@@ -1,0 +1,88 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Checkout | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="checkout-section">
+
+    <div class="checkout-heading">
+        <span class="eyebrow">SECURE CHECKOUT</span>
+        <h1>Complete your order.</h1>
+        <p>Just a few details before your Aivora experience begins.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+        <div class="checkout-form-card">
+
+            <h2>Delivery information</h2>
+            <p class="checkout-description">
+                Enter the details where you'd like your order delivered.
+            </p>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {% for field in form %}
+                    <div class="checkout-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+                            <span class="field-error">{{ error }}</span>
+                        {% endfor %}
+
+                    </div>
+                {% endfor %}
+
+                <button type="submit" class="checkout-submit">
+                    Place order
+                    <span>↗</span>
+                </button>
+
+            </form>
+
+        </div>
+
+        <aside class="checkout-summary">
+
+            <span class="eyebrow">YOUR ORDER</span>
+            <h2>Order summary</h2>
+
+            {% for item in cart_items %}
+
+                <div class="checkout-item">
+
+                    <div class="checkout-item-info">
+                        <h3>{{ item.product.name }}</h3>
+                        <p>Quantity: {{ item.quantity }}</p>
+                    </div>
+
+                    <span>₹{{ item.subtotal }}</span>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="checkout-total">
+                <span>Total amount</span>
+                <strong>₹{{ total }}</strong>
+            </div>
+
+            <p class="checkout-note">
+                Your order will be processed once you confirm your details.
+            </p>
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

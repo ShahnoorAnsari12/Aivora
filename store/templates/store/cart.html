@@ -1,0 +1,231 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Shopping Bag | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="container cart-page">
+
+    <!-- Page Heading -->
+    <div class="cart-heading">
+        <div>
+            <span class="eyebrow">YOUR SELECTION</span>
+            <h1>Shopping Bag<span>.</span></h1>
+            <p>Review your selection before completing your order.</p>
+        </div>
+
+        <a href="{% url 'store:home' %}" class="continue-link">
+            ← Continue shopping
+        </a>
+    </div>
+
+    <!-- Notifications -->
+    {% if messages %}
+        <div class="cart-messages">
+            {% for message in messages %}
+                <div class="cart-notice">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <!-- Cart Products -->
+            <div class="cart-items-column">
+
+                <div class="cart-section-heading">
+                    <span>PRODUCT DETAILS</span>
+                    <span>{{ cart_items|length }} item{{ cart_items|length|pluralize }}</span>
+                </div>
+
+                <div class="cart-items">
+
+                    {% for item in cart_items %}
+
+                        <article class="cart-item">
+
+                            <a
+                                href="{% url 'store:product_detail' item.product.pk %}"
+                                class="cart-product-image"
+                            >
+                                {% if item.product.image %}
+                                    <img
+                                        src="{{ item.product.image.url }}"
+                                        alt="{{ item.product.name }}"
+                                    >
+                                {% else %}
+                                    <div class="cart-placeholder">
+                                        AIVORA
+                                    </div>
+                                {% endif %}
+                            </a>
+
+                            <div class="cart-product-info">
+
+                                <span class="cart-category">
+                                    {{ item.product.category.name }}
+                                </span>
+
+                                <h3>
+                                    <a href="{% url 'store:product_detail' item.product.pk %}">
+                                        {{ item.product.name }}
+                                    </a>
+                                </h3>
+
+                                <p class="cart-unit-price">
+                                    ₹{{ item.product.price|floatformat:2 }} per item
+                                </p>
+
+                                <div class="cart-item-controls">
+
+                                    <div class="quantity-controls">
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'store:update_cart' item.product.pk %}"
+                                        >
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="decrease">
+
+                                            <button
+                                                type="submit"
+                                                class="quantity-button"
+                                                aria-label="Decrease quantity"
+                                            >
+                                                −
+                                            </button>
+                                        </form>
+
+                                        <span class="quantity-value">
+                                            {{ item.quantity }}
+                                        </span>
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'store:update_cart' item.product.pk %}"
+                                        >
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="increase">
+
+                                            <button
+                                                type="submit"
+                                                class="quantity-button"
+                                                aria-label="Increase quantity"
+                                            >
+                                                +
+                                            </button>
+                                        </form>
+
+                                    </div>
+
+                                    <form
+                                        method="POST"
+                                        action="{% url 'store:remove_from_cart' item.product.pk %}"
+                                        class="remove-form"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button type="submit" class="remove-button">
+                                            Remove
+                                        </button>
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                            <div class="cart-item-total">
+                                <span>Subtotal</span>
+                                <strong>₹{{ item.subtotal|floatformat:2 }}</strong>
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+                <a href="{% url 'store:home' %}#products" class="cart-back-link">
+                    ← Continue exploring
+                </a>
+
+            </div>
+
+            <!-- Order Summary -->
+            <aside class="order-summary">
+
+                <span class="eyebrow">ORDER OVERVIEW</span>
+
+                <h2>Order Summary</h2>
+
+                <div class="summary-row">
+                    <span>Products</span>
+                    <span>{{ cart_items|length }}</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>₹{{ total|floatformat:2 }}</span>
+                </div>
+
+                <div class="summary-row">
+                    <span>Delivery</span>
+                    <span class="summary-muted">Calculated at checkout</span>
+                </div>
+
+                <div class="summary-divider"></div>
+
+                <div class="summary-total">
+                    <span>Estimated total</span>
+                    <strong>₹{{ total|floatformat:2 }}</strong>
+                </div>
+
+                <a
+                    href="{% url 'store:checkout' %}"
+                    class="checkout-button"
+                >
+                    Proceed to Checkout
+                    <span>→</span>
+                </a>
+
+                <div class="secure-note">
+                    <span>✓</span>
+                    Your order is linked securely to your account.
+                </div>
+
+            </aside>
+
+        </div>
+
+    {% else %}
+
+        <!-- Empty Cart -->
+        <div class="empty-cart">
+
+            <div class="empty-cart-icon">↗</div>
+
+            <span class="eyebrow">A FRESH START</span>
+
+            <h2>Your bag is currently empty.</h2>
+
+            <p>
+                Good finds are waiting to be discovered.
+                Explore the collection and find something worth keeping.
+            </p>
+
+            <a href="{% url 'store:home' %}" class="primary-button">
+                Explore Collection →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

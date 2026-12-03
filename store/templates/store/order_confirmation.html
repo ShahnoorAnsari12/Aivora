@@ -1,0 +1,63 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}Order Confirmed | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="confirmation-section">
+
+    <div class="confirmation-card">
+
+        <div class="confirmation-icon">
+            ✓
+        </div>
+
+        <span class="eyebrow">ORDER SUCCESSFULLY PLACED</span>
+
+        <h1>Thank you for your order.</h1>
+
+        <p class="confirmation-message">
+            Your order has been received. We're looking forward to getting
+            your Aivora purchase to you.
+        </p>
+
+        <div class="confirmation-order-number">
+            <span>ORDER NUMBER</span>
+            <strong>#{{ order.id }}</strong>
+        </div>
+
+        <div class="confirmation-details">
+
+            <div>
+                <span>Customer</span>
+                <strong>{{ order.full_name }}</strong>
+            </div>
+
+            <div>
+                <span>Email</span>
+                <strong>{{ order.email }}</strong>
+            </div>
+
+            <div>
+                <span>Order status</span>
+                <strong>{{ order.get_status_display }}</strong>
+            </div>
+
+            <div>
+                <span>Total paid / payable</span>
+                <strong>₹{{ order.total_amount }}</strong>
+            </div>
+
+        </div>
+
+        <a href="{% url 'store:home' %}" class="confirmation-button">
+            Continue shopping
+            <span>↗</span>
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

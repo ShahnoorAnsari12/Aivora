@@ -1,0 +1,154 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}{{ product.name }} | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="container product-detail-page">
+
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="{% url 'store:home' %}">Home</a>
+        <span>/</span>
+        <a href="{% url 'store:home' %}#products">Products</a>
+        <span>/</span>
+        <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="detail-layout">
+
+        <!-- Product Image -->
+        <div class="detail-image">
+
+            {% if product.image %}
+                <img
+                    src="{{ product.image.url }}"
+                    alt="{{ product.name }}"
+                >
+            {% else %}
+                <div class="detail-placeholder">
+                    AIVORA
+                </div>
+            {% endif %}
+
+        </div>
+
+        <!-- Product Information -->
+        <div class="detail-info">
+
+            <span class="eyebrow">
+                {{ product.category.name }}
+            </span>
+
+            <h1>{{ product.name }}</h1>
+
+            <div class="detail-price">
+                ₹{{ product.price|floatformat:2 }}
+            </div>
+
+            <div class="detail-divider"></div>
+
+            <div class="product-description-block">
+                <h3>About this product</h3>
+
+                <p class="detail-description">
+                    {{ product.description|default:"Product details will be updated soon."|linebreaksbr }}
+                </p>
+            </div>
+
+            <!-- Stock Status -->
+            <div class="stock-status">
+
+                {% if product.stock > 0 %}
+                    <span class="stock-dot"></span>
+                    <span>
+                        In stock
+                        {% if product.stock <= 5 %}
+                            — Only {{ product.stock }} left
+                        {% endif %}
+                    </span>
+                {% else %}
+                    <span class="out-stock">
+                        Currently unavailable
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <!-- Shopping Actions -->
+            <div class="detail-actions">
+
+                {% if product.stock > 0 %}
+
+                    <form
+                        method="POST"
+                        action="{% url 'store:add_to_cart' product.pk %}"
+                    >
+                        {% csrf_token %}
+
+                        <button
+                            type="submit"
+                            class="primary-button add-cart-button"
+                        >
+                            Add to Shopping Bag <span>→</span>
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <button
+                        type="button"
+                        class="primary-button add-cart-button"
+                        disabled
+                    >
+                        Out of Stock
+                    </button>
+
+                {% endif %}
+
+                {% if user.is_authenticated %}
+                    <form
+                        method="POST"
+                        action="{% url 'store:add_to_wishlist' product.pk %}"
+                    >
+                        {% csrf_token %}
+                        <input
+                            type="hidden"
+                            name="next"
+                            value="{{ request.path }}"
+                        >
+
+                        <button
+                            type="submit"
+                            class="wishlist-detail-button"
+                        >
+                            ♡ Add to Wishlist
+                        </button>
+                    </form>
+                {% else %}
+                    <a
+                        href="{% url 'store:login' %}"
+                        class="wishlist-detail-button"
+                    >
+                        ♡ Sign in to save this item
+                    </a>
+                {% endif %}
+
+            </div>
+
+            <a href="{% url 'store:cart' %}" class="secondary-link">
+                View Shopping Bag →
+            </a>
+
+            <div class="detail-footnote">
+                Thoughtfully chosen. Made for everyday living.
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

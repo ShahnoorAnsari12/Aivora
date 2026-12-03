@@ -1,0 +1,122 @@
+
+{% extends 'store/base.html' %}
+
+{% block title %}My Wishlist | Aivora{% endblock %}
+
+{% block content %}
+
+<section class="container wishlist-page">
+
+    <div class="wishlist-heading">
+        <span class="eyebrow">YOUR PERSONAL COLLECTION</span>
+        <h1>My Wishlist</h1>
+        <p>Products you've saved for another day.</p>
+    </div>
+
+    {% if wishlist_items %}
+
+        <div class="wishlist-count">
+            {{ wishlist_items|length }} SAVED PRODUCTS
+        </div>
+
+        <div class="wishlist-grid">
+
+            {% for item in wishlist_items %}
+
+                <article class="wishlist-card">
+
+                    <a href="{% url 'store:product_detail' item.product.pk %}"
+                       class="wishlist-image">
+
+                        {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}"
+                                 alt="{{ item.product.name }}">
+                        {% else %}
+                            <div class="image-placeholder">
+                                AIVORA
+                            </div>
+                        {% endif %}
+
+                    </a>
+
+                    <div class="wishlist-content">
+
+                        <span class="product-category">
+                            {{ item.product.category.name }}
+                        </span>
+
+                        <h3>
+                            {{ item.product.name }}
+                        </h3>
+
+                        <p>
+                            {{ item.product.description|truncatewords:14 }}
+                        </p>
+
+                        <div class="wishlist-price">
+                            ₹{{ item.product.price }}
+                        </div>
+
+                        {% if item.product.is_available and item.product.stock > 0 %}
+
+                            <form method="POST"
+                                  action="{% url 'store:add_to_cart' item.product.pk %}">
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="wishlist-cart-button">
+                                    Add to Bag →
+                                </button>
+                            </form>
+
+                        {% else %}
+
+                            <span class="wishlist-unavailable">
+                                Currently unavailable
+                            </span>
+
+                        {% endif %}
+
+                        <form method="POST"
+                              action="{% url 'store:remove_from_wishlist' item.pk %}">
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="wishlist-remove-button">
+                                Remove from Wishlist
+                            </button>
+                        </form>
+
+                    </div>
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="wishlist-empty">
+
+            <span class="eyebrow">NOTHING SAVED YET</span>
+
+            <h2>Your wishlist is waiting.</h2>
+
+            <p>
+                Explore our collection and save the products
+                you love. They'll be waiting here when you return.
+            </p>
+
+            <a href="{% url 'store:home' %}"
+               class="primary-button">
+                Explore Collection →
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
